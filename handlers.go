@@ -2952,7 +2952,13 @@ func (s *server) SendMessage() http.HandlerFunc {
 		}
 		historyStr := r.Context().Value("userinfo").(Values).Get("History")
 		historyLimit, _ := strconv.Atoi(historyStr)
-		s.saveOutgoingMessageToHistory(txtid, recipient.String(), msgid, "text", t.Body, "", resp.Timestamp, historyLimit)
+		// With a link preview, store the built message so history readers
+		// (web client, integrations) can render the preview card like WhatsApp.
+		if msg.GetExtendedTextMessage().GetTitle() != "" {
+			s.saveOutgoingMessageToHistory(txtid, recipient.String(), msgid, "text", t.Body, "", resp.Timestamp, historyLimit, msg)
+		} else {
+			s.saveOutgoingMessageToHistory(txtid, recipient.String(), msgid, "text", t.Body, "", resp.Timestamp, historyLimit)
+		}
 
 		// Publish sent message event to RabbitMQ
 		token := r.Context().Value("userinfo").(Values).Get("Token")

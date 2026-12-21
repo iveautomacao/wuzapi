@@ -1049,6 +1049,12 @@ func (s *server) SendDocument() http.HandlerFunc {
 		ContextInfo   waE2E.ContextInfo
 		MentionAll    bool
 		QuotedMessage *waE2E.Message `json:"QuotedMessage,omitempty"`
+
+		// Optional first-page preview (JPEG, base64 in JSON) and page count, shown by WhatsApp on PDFs.
+		JPEGThumbnail   []byte
+		PageCount       uint32
+		ThumbnailWidth  uint32
+		ThumbnailHeight uint32
 	}
 
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -1140,6 +1146,7 @@ func (s *server) SendDocument() http.HandlerFunc {
 			FileLength:    proto.Uint64(uint64(media.Size)),
 			Caption:       proto.String(t.Caption),
 		}}
+		applyDocumentPreview(msg.DocumentMessage, t.JPEGThumbnail, t.PageCount, t.ThumbnailWidth, t.ThumbnailHeight)
 
 		if t.ContextInfo.StanzaID != nil {
 			var qm *waE2E.Message
